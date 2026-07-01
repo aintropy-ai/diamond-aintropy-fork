@@ -89,10 +89,14 @@ class Trainer(StateDictMixin):
             shutil.copytree(src=root_dir / "scripts", dst="./scripts")
         
         if cfg.env.train.id == "csgo":
-            assert cfg.env.path_data_low_res is not None and cfg.env.path_data_full_res is not None, "Make sure to download CSGO data and set the relevant paths in cfg.env"
+            assert cfg.env.path_data_low_res is not None, "Make sure to download CSGO data and set the relevant paths in cfg.env"
             assert self._is_static_dataset
             num_actions = cfg.env.num_actions
-            dataset_full_res = CSGOHdf5Dataset(Path(cfg.env.path_data_full_res))
+            if cfg.agent.upsampler is not None:
+                assert cfg.env.path_data_full_res is not None, "Make sure to download CSGO data and set the relevant paths in cfg.env"
+                dataset_full_res = CSGOHdf5Dataset(Path(cfg.env.path_data_full_res))
+            else:
+                dataset_full_res = None
         
         # Envs (atari only)
         else:
